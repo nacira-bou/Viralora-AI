@@ -1,0 +1,625 @@
+You are working on VIRALORA AI, a professional AI-powered SaaS platform for creating authentic, engaging and trend-driven short-form videos for TikTok, Instagram Reels and YouTube Shorts.
+
+Phase 1A: Infrastructure — implemented.
+
+Phase 1B: Backend SaaS foundation — implemented, including:
+- Custom Django user model
+- Registration and login APIs
+- JWT authentication
+- HttpOnly access and refresh cookies
+- CSRF token endpoint
+- Logout endpoint
+- Workspace management
+- Workspace memberships
+- OWNER, ADMIN, EDITOR and VIEWER roles
+- Multi-tenant access control
+- PostgreSQL and Redis infrastructure
+The backend authentication architecture uses HttpOnly cookies.
+
+The next objective is to implement the complete frontend authentication experience and SaaS dashboard.
+
+IMPORTANT: Phase 1C is a frontend implementation phase. Do not confuse it with the future AI content generation phases.
+Before writing code, inspect the entire existing frontend architecture.
+
+Read:
+- PROJECT_MASTER_PROMPT.md
+- docs/ARCHITECTURE.md
+- docs/API.md
+- docs/SECURITY.md
+- docs/DATABASE.md
+- docs/PROGRESS.md
+- docs/ROADMAP.md
+- docs/DECISIONS.md
+- docs/PHASE_1B_CORRECTIONS_SUMMARY.md
+- docs/PHASE_1B_FINAL_SECURITY_VERIFICATION.md, if available
+Inspect:
+- Next.js version
+- React version
+- TypeScript configuration
+- Existing App Router structure
+- Tailwind configuration
+- Existing UI components
+- API client
+- Environment variables
+- Existing authentication-related code
+- Backend API endpoint implementations
+- Actual backend response formats
+- Docker configuration
+Do not assume that the previous reports perfectly describe the current source code.
+
+Verify the actual API contract before integrating the frontend.
+
+Preserve working Phase 1A and Phase 1B functionality.
+
+If an essential backend endpoint is missing or incompatible, document the issue and request approval before making backend changes.
+Use the existing technologies:
+- Next.js App Router
+- React
+- TypeScript
+- Tailwind CSS
+- Django REST Framework API
+- PostgreSQL
+- JWT HttpOnly cookies
+Use existing dependencies whenever possible.
+
+Do not introduce unnecessary packages.
+
+Do not upgrade dependencies without approval.
+
+Use strict TypeScript.
+
+Follow modern Next.js conventions and avoid deprecated APIs.
+Create a polished, premium SaaS interface for VIRALORA AI.
+
+The application must look like a professional AI creative platform.
+Brand name: VIRALORA AI
+
+Style:
+- Premium creative SaaS
+- Modern AI platform
+- Minimalist but visually rich
+- Professional dark interface
+- Clean typography
+- Elegant spacing
+- Subtle gradients
+- Refined cards
+- Smooth and restrained animations
+Suggested palette:
+- Main background: #0B0D12
+- Sidebar background: #10131B
+- Card background: #151A24
+- Primary accent: #8B5CF6
+- Secondary accent: #06B6D4
+- Main text: #F8FAFC
+- Secondary text: #94A3B8
+These are initial design suggestions. Keep colors centralized through design tokens so they can be changed later.
+
+Create reusable:
+- Buttons
+- Inputs
+- Form fields
+- Cards
+- Badges
+- Dropdowns
+- Modals
+- Toast notifications
+- Loading indicators
+- Empty states
+- Navigation components
+Requirements:
+- Responsive desktop, tablet and mobile layouts.
+- Accessible contrast.
+- Keyboard navigation.
+- Consistent spacing.
+- Clear hover and focus states.
+- Appropriate loading and error states.
+- No unnecessary animations.
+Do not use random gradients or excessive decorative elements.
+Build the complete frontend authentication experience.
+
+Create:
+- Login page
+- Registration page
+- Logout functionality
+- Authentication context or equivalent centralized state management
+- useAuth hook if appropriate
+- Protected dashboard layout
+- Authenticated user state
+- Session initialization
+- Token refresh handling
+Route:
+
+/login
+
+Fields:
+- Email
+- Password
+Requirements:
+- Client-side validation.
+- Backend validation.
+- Show/hide password.
+- Loading state.
+- Clear error messages.
+- Submit button.
+- Link to registration.
+- Responsive design.
+After successful authentication:
+- Retrieve the authenticated user.
+- Initialize application authentication state.
+- Retrieve available workspaces.
+- Redirect to the dashboard.
+Do not expose JWT tokens in JavaScript.
+Route:
+
+/register
+
+Fields:
+- First name
+- Last name
+- Email
+- Password
+- Password confirmation
+Requirements:
+- Validate required fields.
+- Validate email format.
+- Validate password confirmation.
+- Display backend validation errors.
+- Prevent duplicate submissions.
+- Display loading and success states.
+After successful registration:
+- Initialize the authenticated session using the backend response and cookies.
+- Retrieve the current user.
+- Retrieve available workspaces.
+- Redirect appropriately.
+Verify whether registration automatically creates a default workspace. Do not assume this behavior.
+
+If no workspace exists, provide an appropriate onboarding experience rather than displaying fake workspace data.
+Implement logout using:
+
+POST /api/v1/auth/logout/
+
+Requirements:
+- Obtain a valid CSRF token.
+- Include credentials.
+- Call the backend logout endpoint.
+- Clear frontend authentication state.
+- Redirect to login.
+- Handle errors gracefully.
+Do not merely delete frontend state while leaving the backend session active.
+This is a critical part of the implementation.
+
+Create or improve a centralized API client.
+
+Suggested structure:
+
+src/lib/api/client.ts
+
+src/lib/api/endpoints.ts
+
+src/lib/auth/auth-context.tsx
+
+src/lib/auth/auth-provider.tsx
+
+Adapt to the actual existing architecture.
+The backend uses:
+- access_token
+- refresh_token
+Both are HttpOnly cookies.
+
+The frontend must never read these cookies using JavaScript.
+
+Never store JWT tokens in:
+- localStorage
+- sessionStorage
+- IndexedDB
+- React state
+- JavaScript-accessible global variables
+Use:
+
+credentials: "include"
+
+for cross-origin API requests.
+The backend provides:
+
+GET /api/v1/auth/csrf-token/
+
+The response contains:
+
+csrfToken
+
+Implement a centralized CSRF token manager.
+
+Requirements:
+- Retrieve the token from the backend.
+- Keep the CSRF token in memory only.
+- Send it in the X-CSRFToken header for unsafe requests.
+- Include credentials.
+- Handle CSRF failures.
+- Refresh the CSRF token when necessary.
+- Avoid fetching a new CSRF token before every single request unnecessarily.
+Protected unsafe methods include:
+- POST
+- PUT
+- PATCH
+- DELETE
+Respect the actual backend CSRF implementation.
+
+Do not assume CORS provides CSRF protection.
+
+Do not disable CSRF verification to make frontend requests work.
+Implement a reliable session refresh mechanism.
+
+When the access token expires:
+1. Call the refresh endpoint.
+2. Include cookies.
+3. Handle the new access token cookie automatically.
+4. Retry the original request only when appropriate.
+5. Prevent infinite retry loops.
+6. Avoid multiple simultaneous refresh requests.
+7. If refresh fails, clear authentication state and redirect to login.
+Do not access the refresh token from JavaScript.
+
+Avoid automatic refresh loops.
+Implement a centralized authentication provider.
+
+Suggested user interface:
+- User ID
+- Email
+- First name
+- Last name
+- Full name
+- Active status
+- Created date
+Use the actual backend response schema.
+
+The authentication provider must support:
+- Loading
+- Authenticated
+- Unauthenticated
+- Authentication error
+On application initialization:
+1. Check whether an authenticated session exists using the current-user endpoint.
+2. Handle an expired access token appropriately.
+3. Attempt refresh if appropriate.
+4. Retrieve the current user.
+5. Retrieve available workspaces.
+6. Initialize the authenticated application.
+Do not assume that the user is logged out merely because a page has been refreshed.
+
+Do not create fake authenticated users.
+Create a protected application area.
+
+Suggested route structure:
+
+/login
+
+/register
+
+/dashboard
+
+/dashboard/settings
+
+/dashboard/workspaces
+
+/dashboard/profile
+
+Requirements:
+- Unauthenticated users cannot access protected application pages.
+- Authenticated users should not remain on login/register pages unnecessarily.
+- Avoid redirect loops.
+- Preserve appropriate return URLs.
+- Show loading states while checking authentication.
+- Handle expired sessions.
+Important:
+
+Frontend route protection is a UX feature, not a replacement for backend security.
+
+All protected API endpoints must continue enforcing server-side authentication and permissions.
+
+Do not rely on Next.js middleware alone to validate HttpOnly JWT cookies unless a secure and documented server-side verification mechanism is implemented.
+Connect the frontend to the existing workspace API.
+
+Implement:
+- Workspace listing
+- Workspace selection
+- Current workspace state
+- Workspace selector dropdown
+- Workspace details
+- Workspace creation if the backend endpoint supports it
+- Workspace switching
+Display:
+- Workspace name
+- Workspace role
+- Current selection
+Respect the actual API endpoints and response structures.
+
+Persist the selected workspace identifier only as a UI preference if useful.
+
+Never trust a frontend workspace ID as proof of authorization.
+
+The backend must validate every workspace request.
+
+If the user belongs to several workspaces, allow switching between them.
+
+If the user belongs to none, show a proper onboarding state.
+Create a professional SaaS dashboard.
+
+Main route:
+
+/dashboard
+Create navigation with:
+- Dashboard
+- AI Content Director
+- Trend Radar
+- Script Studio
+- Storyboard
+- Video Studio
+- Media Library
+- Analytics
+- Settings
+For features not yet implemented:
+- Mark them clearly as Coming Soon.
+- Do not create fake functional pages.
+- Do not fabricate data.
+- Do not make unavailable navigation items appear functional.
+Include:
+- Workspace selector
+- Page title
+- Notifications placeholder if not implemented
+- User avatar or initials
+- User dropdown
+- Profile
+- Settings
+- Logout
+Create:
+- Welcome message
+- Selected workspace
+- Quick action cards
+- Recent projects section
+- Getting started section
+- Empty states for new users
+Important:
+
+There is no AI video generation functionality in this phase.
+
+Do not invent video statistics, generated projects, engagement metrics, or usage credits.
+
+Use genuine API data where available.
+
+Otherwise display helpful empty states.
+Implement the initial profile page.
+
+Route:
+
+/dashboard/profile
+
+Include:
+- First name
+- Last name
+- Email
+- Account information
+- Profile update form
+Connect to the existing backend profile update endpoint.
+
+Implement appropriate validation and feedback.
+
+Create a basic settings page.
+
+Do not implement billing or advanced account settings yet.
+The application must work correctly on:
+- Desktop
+- Laptop
+- Tablet
+- Mobile
+Desktop:
+- Full sidebar
+- Main content
+- Header
+Tablet:
+- Collapsible sidebar
+- Adapted cards
+Mobile:
+- Mobile navigation
+- Responsive header
+- Stacked content
+- Touch-friendly buttons
+Avoid horizontal overflow.
+
+Test the main authentication and dashboard pages at multiple viewport sizes.
+Use a modular and maintainable structure.
+
+Suggested architecture:
+
+src/app/(auth)/login/page.tsx
+
+src/app/(auth)/register/page.tsx
+
+src/app/(dashboard)/dashboard/page.tsx
+
+src/app/(dashboard)/dashboard/profile/page.tsx
+
+src/app/(dashboard)/dashboard/settings/page.tsx
+
+src/components/ui/
+
+src/components/layout/
+
+src/components/auth/
+
+src/features/auth/
+
+src/features/workspaces/
+
+src/features/dashboard/
+
+src/lib/api/
+
+src/lib/auth/
+
+src/hooks/
+
+src/types/
+
+Adapt this structure to the existing project.
+
+Avoid unnecessary duplication.
+
+Keep components small and reusable.
+Test the complete frontend implementation.
+- Login success.
+- Login failure.
+- Registration success.
+- Registration validation.
+- Logout.
+- Session persistence after page refresh.
+- Expired access token.
+- Refresh token failure.
+- CSRF failure.
+- Unauthenticated redirect.
+- Workspace listing.
+- Workspace selection.
+- Workspace switching.
+- Empty workspace state.
+- Role display.
+- API error handling.
+- Login page.
+- Registration page.
+- Dashboard layout.
+- Sidebar navigation.
+- User menu.
+- Mobile navigation.
+- Responsive layouts.
+- Loading states.
+- Empty states.
+Run:
+- TypeScript typecheck.
+- ESLint.
+- Production build.
+- Existing frontend tests.
+- Backend regression tests.
+- Docker Compose validation.
+Use existing test tools.
+
+Do not install additional testing dependencies without a clear justification.
+
+Do not report tests as passing unless actually executed.
+- Never store JWT tokens in localStorage.
+- Never expose JWT tokens in API responses or frontend logs.
+- Never expose backend secrets.
+- Use HttpOnly cookies.
+- Use credentials include.
+- Use CSRF headers.
+- Do not disable backend security.
+- Avoid unsafe HTML rendering.
+- Validate all forms.
+- Handle authentication failures safely.
+- Avoid logging passwords or tokens.
+- Do not rely on frontend authorization.
+- Respect workspace permissions enforced by Django.
+Update:
+- README.md
+- docs/PROGRESS.md
+- docs/ROADMAP.md
+- docs/API.md
+- docs/SECURITY.md
+- docs/DECISIONS.md
+Create if appropriate:
+- docs/FRONTEND_ARCHITECTURE.md
+- docs/FRONTEND_AUTHENTICATION.md
+- docs/PHASE_1C_COMPLETION_REPORT.md
+Document:
+- Frontend architecture.
+- Authentication flow.
+- API client.
+- CSRF handling.
+- Session refresh.
+- Protected routes.
+- Workspace integration.
+- Navigation structure.
+- Environment variables.
+- Development commands.
+- Test results.
+- Known limitations.
+Work in the following order.
+
+MILESTONE 1:
+Inspect the frontend and verify the backend API contract.
+
+MILESTONE 2:
+Implement the API client, cookie credentials and CSRF management.
+
+MILESTONE 3:
+Implement authentication provider and session management.
+
+MILESTONE 4:
+Build Login and Registration pages.
+
+MILESTONE 5:
+Implement logout and protected routes.
+
+MILESTONE 6:
+Implement workspace integration.
+
+MILESTONE 7:
+Build dashboard layout, sidebar and header.
+
+MILESTONE 8:
+Implement profile and basic settings.
+
+MILESTONE 9:
+Implement responsive design and polish.
+
+MILESTONE 10:
+Run all tests, fix regressions and update documentation.
+
+After each milestone:
+- Review the code.
+- Run appropriate checks.
+- Fix introduced errors.
+- Update progress documentation.
+If the work is too large for one execution, complete one milestone at a time and report progress.
+
+Do not sacrifice security or quality to finish quickly.
+1. Do not rewrite the backend unnecessarily.
+2. Do not modify database models unless essential and approved.
+3. Do not create unnecessary migrations.
+4. Do not change authentication architecture without approval.
+5. Do not downgrade or upgrade dependencies without approval.
+6. Do not implement AI generation.
+7. Do not implement video rendering.
+8. Do not implement Trend Radar functionality.
+9. Do not implement billing.
+10. Do not fabricate analytics.
+11. Do not create fake working buttons.
+12. Do not leave critical TODOs hidden.
+13. Preserve existing functionality.
+14. Keep TypeScript strict.
+15. Follow existing project documentation.
+16. Stop if a major security issue is discovered.
+At the end, create a detailed report containing:
+1. Summary of Phase 1C.
+2. Files created.
+3. Files modified.
+4. Authentication implementation.
+5. API client architecture.
+6. CSRF implementation.
+7. Session refresh behavior.
+8. Protected route implementation.
+9. Workspace integration.
+10. Dashboard features.
+11. Responsive design results.
+12. Security decisions.
+13. Backend compatibility.
+14. Test results.
+15. Build results.
+16. Known limitations.
+17. Screenshots or visual previews if available.
+18. Recommended next phase.
+Do not claim production readiness without appropriate production testing.
+Complete Phase 1C only.
+
+Do not start Phase 2 or any AI generation modules.
+
+Preserve the existing backend and infrastructure.
+
+When finished, stop and wait for project owner review and approval.

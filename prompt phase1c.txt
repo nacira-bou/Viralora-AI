@@ -1,0 +1,901 @@
+# VIRALORA AI — PHASE 1C
+# FRONTEND SaaS FOUNDATION, AUTHENTICATION & DASHBOARD
+
+You are working on **VIRALORA AI**, a SaaS platform designed to help users create authentic, engaging, trend-aware short-form videos for TikTok and other social media platforms.
+
+Phase 1A (Infrastructure) and Phase 1B (SaaS Backend, Authentication, Workspaces, Permissions) have already been implemented.
+
+Your mission is to implement **PHASE 1C: FrontEND SaaS FOUNDATION**.
+
+This phase transforms our existing project into a functional, polished SaaS web application with frontend authentication, protected navigation, workspace management, and a dashboard shell.
+
+---
+
+# 0. EXECUTION POLICY
+
+You are authorized to IMPLEMENT this phase.
+
+Do not stop after creating a plan.
+
+Inspect the existing repository, understand its architecture, create an implementation plan internally, and execute it step by step.
+
+Work incrementally and validate each milestone before moving forward.
+
+### Critical rules
+
+- Do not rebuild the project from scratch.
+- Do not replace the existing architecture.
+- Do not break Phase 1A infrastructure.
+- Do not rewrite Phase 1B backend authentication unless necessary for a confirmed integration issue.
+- Do not modify or delete existing migrations.
+- Do not reset the database.
+- Do not remove working functionality.
+- Do not introduce unnecessary dependencies.
+- Do not implement AI video generation in this phase.
+- Do not implement TikTok OAuth or social account connections yet.
+- Do not implement paid subscription or billing systems yet.
+- Do not simulate backend success for real operations.
+- Do not leave critical features as TODOs.
+- Do not claim tests passed unless they were actually executed.
+
+If an existing backend API differs from your assumptions, inspect it and adapt the frontend to the actual API.
+
+If a major architectural change is required, stop and explain before making it.
+
+---
+
+# 1. FIRST: INSPECT THE EXISTING PROJECT
+
+Before coding, inspect:
+
+- Repository directory structure.
+- Frontend framework and version.
+- Next.js configuration.
+- App Router or Pages Router.
+- TypeScript configuration.
+- Existing UI libraries.
+- Existing design system.
+- Tailwind configuration, if present.
+- Existing frontend pages and components.
+- Backend API routes.
+- Authentication endpoints.
+- User profile endpoint.
+- Workspace endpoints.
+- Workspace membership and role structure.
+- Docker configuration.
+- Environment variable structure.
+- Existing tests.
+
+Read the backend implementation to establish the actual API contract.
+
+Authentication endpoints currently expected:
+
+- POST `/api/v1/auth/register/`
+- POST `/api/v1/auth/login/`
+- POST `/api/v1/auth/refresh/`
+- POST `/api/v1/auth/logout/`
+- GET `/api/v1/auth/csrf-token/`
+
+Verify the actual user profile endpoint. Do not assume it is `/me/` without inspecting the backend.
+
+Inspect workspace endpoints and actual response formats before implementing workspace features.
+
+Create an internal integration checklist and proceed with implementation.
+
+---
+
+# 2. TECHNOLOGY AND ARCHITECTURE
+
+Use the existing frontend stack.
+
+Preferred architecture if already established:
+
+- Next.js
+- TypeScript
+- App Router
+- Tailwind CSS
+- Existing component library if installed
+- Existing icon library if installed
+
+Do not migrate frameworks.
+
+If the project already uses shadcn/ui, continue using it.
+
+If it uses another established UI library, keep it unless there is a compelling reason.
+
+### Frontend architecture
+
+Organize the code cleanly and maintainably.
+
+Suggested structure, adapted to the existing repository:
+
+- `app/`
+  - `(auth)/`
+    - `login/`
+    - `register/`
+  - `(dashboard)/`
+    - `dashboard/`
+  - `settings/`
+- `components/`
+  - `ui/`
+  - `layout/`
+  - `auth/`
+  - `dashboard/`
+  - `workspace/`
+- `lib/`
+  - `api/`
+  - `auth/`
+  - `utils/`
+- `hooks/`
+- `types/`
+
+Do not force this structure if the current project already has a better organization.
+
+Separate:
+
+- API communication
+- Authentication state
+- UI components
+- Page layouts
+- Validation
+- Types
+- Business logic
+
+Avoid unnecessarily large components.
+
+---
+
+# 3. VIRALORA AI — BRAND AND VISUAL DIRECTION
+
+Build a premium, modern AI SaaS interface.
+
+The product should feel like a real startup product, not a generic admin template.
+
+### Product identity
+
+Product name: **VIRALORA AI**
+
+Product concept:
+
+An AI-powered creative studio that helps creators and businesses plan, generate, and produce authentic short-form content optimized for social media.
+
+### Design direction
+
+Use a modern creative AI studio aesthetic:
+
+- Premium dark interface as the primary experience.
+- Deep charcoal / near-black background.
+- Subtle gradients.
+- Violet, electric purple, or indigo accents.
+- Clean white typography.
+- Muted gray secondary text.
+- Subtle glass effects only when appropriate.
+- Smooth, restrained transitions.
+- Rounded corners with consistent spacing.
+- Strong visual hierarchy.
+- High-quality empty states.
+- Minimal clutter.
+- Professional iconography.
+
+Avoid:
+
+- Generic Bootstrap admin appearance.
+- Excessive gradients.
+- Excessive glow.
+- Overloaded dashboard cards.
+- Unnecessary animation.
+- Emoji as primary UI icons.
+- Fake data presented as real user data.
+
+The design should be responsive, accessible, and consistent.
+
+Use the existing design assets if present.
+
+If the brand logo is not yet available, create a simple reusable VIRALORA AI text-based brand mark or lightweight SVG logo component. Do not spend the phase creating unrelated branding assets.
+
+---
+
+# 4. AUTHENTICATION API CLIENT
+
+Implement a centralized, typed API client.
+
+The frontend must communicate with Django through the configured backend URL.
+
+Use environment configuration such as:
+
+`NEXT_PUBLIC_API_BASE_URL`
+
+Do not hardcode backend URLs across components.
+
+### Requirements
+
+- `credentials: "include"` for cookie-authenticated requests.
+- JSON request and response handling.
+- Typed API responses.
+- Centralized error handling.
+- Network error handling.
+- HTTP status handling.
+- Support 400, 401, 403, 404, 409, 422, 429 and 500 errors.
+- Consistent API error messages.
+- CSRF support.
+- No JWT token access from JavaScript.
+- No JWT in localStorage.
+- No JWT in sessionStorage.
+- No token persistence in client-side storage.
+
+Create reusable functions for:
+
+- GET
+- POST
+- PUT
+- PATCH
+- DELETE
+
+Use the project's existing libraries if suitable.
+
+Do not create multiple competing API clients.
+
+---
+
+# 5. CSRF HANDLING
+
+Implement the Django CSRF integration correctly.
+
+Inspect the actual backend implementation of:
+
+`GET /api/v1/auth/csrf-token/`
+
+Obtain the CSRF token and maintain it in memory as appropriate.
+
+Send `X-CSRFToken` for unsafe methods:
+
+- POST
+- PUT
+- PATCH
+- DELETE
+
+Use `credentials: "include"`.
+
+Handle CSRF failures gracefully.
+
+Do not assume that CORS provides CSRF protection.
+
+Do not disable CSRF checks to make frontend integration work.
+
+If the CSRF token expires or becomes invalid, handle the error gracefully and allow token retrieval/retry only when safe.
+
+Avoid retrying non-idempotent requests in ways that may duplicate actions.
+
+---
+
+# 6. AUTHENTICATION STATE MANAGEMENT
+
+Implement a robust authentication system.
+
+Create a reusable auth provider/context or equivalent state management solution compatible with the existing architecture.
+
+Authentication state should include:
+
+- User
+- Loading state
+- Authenticated state
+- Initialization state
+- Login action
+- Register action
+- Logout action
+- Refresh/recovery handling
+
+Use the authenticated profile endpoint to determine whether a user has a valid session.
+
+The frontend must not inspect JWT cookies.
+
+### On application initialization
+
+1. Obtain CSRF token.
+2. Attempt to retrieve the current authenticated user.
+3. If access token expired, attempt refresh using the refresh cookie.
+4. Retry profile retrieval safely when appropriate.
+5. If refresh fails, treat the session as unauthenticated.
+6. Render the correct route without exposing protected content.
+
+Avoid infinite refresh loops.
+
+Avoid repeated API calls during rendering.
+
+Avoid flickering between logged-out and logged-in states.
+
+---
+
+# 7. REGISTER PAGE
+
+Create a polished registration page.
+
+Fields should match the backend registration serializer exactly.
+
+At minimum, inspect whether these fields are supported:
+
+- First name
+- Last name
+- Email
+- Password
+- Password confirmation
+
+Do not invent fields unsupported by the backend.
+
+### UI requirements
+
+- Premium VIRALORA AI design.
+- Responsive layout.
+- Form validation.
+- Required field validation.
+- Email validation.
+- Password rules aligned with Django validators.
+- Password confirmation validation if applicable.
+- Password visibility toggle.
+- Loading state during submission.
+- Disabled submit button while processing.
+- Clear backend error messages.
+- Success feedback.
+- Redirect to the appropriate authenticated page after registration.
+
+Include:
+
+- Link to Login.
+- Terms/privacy placeholders only if necessary, clearly treated as informational and not pretending legal documents exist.
+- Accessible labels.
+- Keyboard navigation.
+- Focus handling.
+
+Do not create a fake registration success.
+
+---
+
+# 8. LOGIN PAGE
+
+Implement a polished login page.
+
+Fields:
+
+- Email
+- Password
+
+### Features
+
+- Password visibility toggle.
+- Email validation.
+- Loading state.
+- Disabled button during submission.
+- Error handling for invalid credentials.
+- CSRF handling.
+- Cookie-based authentication.
+- Redirect to dashboard after successful login.
+- Link to Register.
+- Optional Remember Me only if supported by actual backend behavior. Do not implement a misleading remember-me checkbox.
+
+The frontend must never receive access or refresh tokens in the response body.
+
+---
+
+# 9. AUTHENTICATED ROUTE PROTECTION
+
+Implement protected routes/layouts.
+
+Unauthenticated users should be redirected to Login.
+
+Authenticated users should be redirected away from Login/Register to Dashboard, unless a different redirect target is appropriate.
+
+Requirements:
+
+- Prevent protected page content from appearing before authentication is verified.
+- Show a loading screen while session initialization is in progress.
+- Preserve intended redirect destinations where safe.
+- Avoid open redirect vulnerabilities.
+- Support browser refresh on protected pages.
+- Support direct URL navigation.
+- Handle expired sessions.
+
+Use Next.js appropriate routing mechanisms.
+
+Do not rely solely on client-side hiding of navigation elements for security.
+
+Backend authorization remains authoritative.
+
+---
+
+# 10. DASHBOARD SHELL
+
+Create the main authenticated SaaS application shell.
+
+### Desktop layout
+
+- Sidebar navigation.
+- Top header.
+- Main content region.
+- Workspace switcher.
+- User profile menu.
+- Notifications icon placeholder.
+- Responsive mobile navigation.
+
+### Navigation
+
+Create the navigation architecture for future modules.
+
+Possible navigation items:
+
+- Dashboard
+- Content Studio
+- Video Projects
+- AI Ideas
+- Content Calendar
+- Trend Discovery
+- Brand Kit
+- Media Library
+- Settings
+
+Important:
+
+Only Dashboard should be implemented as a functional page in this phase.
+
+Other future modules may appear in navigation only if they are clearly marked as coming soon and do not pretend to work.
+
+Do not implement fake AI generation or fake analytics.
+
+---
+
+# 11. DASHBOARD HOME PAGE
+
+Create a professional dashboard home screen.
+
+### Header
+
+- Welcome message using the user's first name when available.
+- Short contextual subtitle.
+- Primary CTA for starting a new project.
+
+Since video generation is not yet implemented, the CTA should navigate to a clearly marked project creation placeholder or an implemented project shell, not fake a video-generation process.
+
+### Dashboard sections
+
+Include:
+
+1. Welcome section.
+2. Workspace overview.
+3. Quick action cards.
+4. Recent projects section.
+5. Getting started section.
+6. Feature discovery section for upcoming AI capabilities.
+
+### Data rules
+
+Use real backend data wherever available.
+
+If projects do not exist yet, display a designed empty state.
+
+Do not fabricate project statistics.
+
+Do not show fake views, viral scores, videos generated, or engagement data.
+
+Use clearly labeled demo content only if it is absolutely necessary for design previews, and do not represent it as real account data.
+
+---
+
+# 12. WORKSPACE INTEGRATION
+
+Integrate the existing Phase 1B workspace backend.
+
+Inspect actual endpoints and schemas.
+
+Implement:
+
+- Workspace loading.
+- Workspace selector.
+- Current workspace display.
+- Workspace switching.
+- Membership information.
+- User role display.
+- Workspace creation if supported by existing API.
+- Empty state when no workspace exists.
+- Loading and error states.
+
+Do not invent endpoint paths.
+
+Do not bypass backend permission checks.
+
+Workspace switching must update the active frontend context consistently.
+
+Avoid storing sensitive information.
+
+If workspace state is persisted locally, store only non-sensitive identifiers and revalidate them against the backend.
+
+If the backend doesn't support a feature, provide a clear UI explanation and report it rather than fabricating functionality.
+
+---
+
+# 13. USER PROFILE MENU
+
+Create a reusable profile dropdown with:
+
+- User name.
+- Email.
+- Current workspace if useful.
+- Settings link.
+- Logout action.
+
+Logout flow:
+
+1. Obtain/maintain CSRF token.
+2. Send logout request to backend.
+3. Backend clears auth cookies and blacklists refresh token.
+4. Clear frontend user state.
+5. Redirect to Login.
+
+If logout fails, handle the situation safely and do not falsely claim server-side logout succeeded.
+
+---
+
+# 14. UI STATES
+
+Every functional component should have appropriate states.
+
+Implement:
+
+- Loading.
+- Empty.
+- Success.
+- Error.
+- Disabled.
+- Responsive state.
+
+Use skeleton loading only where it improves experience.
+
+Do not use blank screens.
+
+Do not let errors silently disappear.
+
+Create reusable notification/toast patterns if the project already has them or if a lightweight implementation is appropriate.
+
+---
+
+# 15. ACCESSIBILITY
+
+Ensure:
+
+- Semantic HTML.
+- Accessible labels.
+- Keyboard navigation.
+- Visible focus indicators.
+- Appropriate contrast.
+- Buttons have clear text or accessible labels.
+- Dropdowns are keyboard accessible.
+- Form errors are associated with inputs.
+- Responsive behavior works with zoom.
+
+---
+
+# 16. RESPONSIVE DESIGN
+
+Support:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile.
+
+On mobile:
+
+- Sidebar should collapse into a menu/drawer.
+- Navigation should remain usable.
+- Forms should fit screen widths.
+- Dashboard cards should stack appropriately.
+- Avoid horizontal overflow.
+
+---
+
+# 17. SETTINGS PAGE — MVP
+
+Create a basic functional settings page using existing backend capabilities.
+
+Possible sections:
+
+- Profile information.
+- Account information.
+- Workspace information.
+- Security information.
+
+Only implement features that are supported by the backend.
+
+If profile editing is unsupported, show profile information in read-only mode or provide a clearly labeled unavailable state.
+
+Do not create fake password change functionality.
+
+---
+
+# 18. PROJECT CREATION PLACEHOLDER
+
+Prepare the UI entry point for future video projects.
+
+Create a project creation modal or page with fields such as:
+
+- Project name.
+- Content goal.
+- Platform.
+- Optional description.
+
+However:
+
+- Inspect whether a project backend already exists.
+- If no project backend exists, do not claim projects are saved.
+- Do not persist fake projects.
+- Clearly explain that project creation will be enabled in a later phase.
+- Keep the UI shell extensible for Phase 2.
+
+The interface should make the future workflow obvious without implementing AI video features yet.
+
+---
+
+# 19. ERROR AND SECURITY HANDLING
+
+Handle:
+
+- Expired sessions.
+- Invalid credentials.
+- Network failures.
+- Backend unavailable.
+- CSRF failures.
+- Permission errors.
+- Workspace unavailable.
+- Unexpected server errors.
+
+Security rules:
+
+- Never expose JWT tokens.
+- Never store JWT tokens in browser storage.
+- Never log passwords.
+- Never log cookies.
+- Never log secret headers.
+- Do not use unsafe HTML rendering.
+- Avoid insecure redirects.
+- Do not bypass backend permissions.
+- Avoid optimistic UI that falsely claims backend success.
+
+---
+
+# 20. TESTING
+
+Create or update tests based on the existing testing setup.
+
+At minimum, test:
+
+### Authentication
+
+- Login success.
+- Login failure.
+- Registration validation.
+- Logout.
+- Session initialization.
+- Expired access token recovery.
+- Refresh failure.
+- Unauthenticated route redirect.
+- Authenticated route access.
+
+### API client
+
+- Credentials included.
+- CSRF header included for unsafe requests.
+- API errors handled.
+- Network failures handled.
+- Refresh logic doesn't loop indefinitely.
+
+### Workspace
+
+- Workspace list loads.
+- Empty workspace state.
+- Workspace selection.
+- Unauthorized workspace handling.
+- Role display.
+
+### UI
+
+- Login form validation.
+- Register form validation.
+- Responsive navigation.
+- Dashboard loading and empty states.
+
+Run all relevant frontend tests.
+
+Run production build.
+
+Fix errors before declaring completion.
+
+---
+
+# 21. DOCKER AND INTEGRATION VALIDATION
+
+Validate the actual project environment.
+
+Run, as appropriate:
+
+- Backend tests.
+- Frontend tests.
+- Frontend lint.
+- Type checking.
+- Frontend production build.
+- Django system checks.
+- Docker compose validation.
+- Integration tests.
+
+Verify frontend and backend communicate correctly.
+
+Verify cookie authentication in the real local environment.
+
+Verify login, page refresh, protected navigation, logout and refresh behavior.
+
+Do not claim successful Docker validation if Docker was unavailable.
+
+---
+
+# 22. DOCUMENTATION
+
+Update or create:
+
+`docs/PHASE_1C_IMPLEMENTATION_REPORT.md`
+
+Document:
+
+- Overview.
+- Frontend architecture.
+- Pages implemented.
+- Components created.
+- API integration.
+- Authentication flow.
+- CSRF implementation.
+- Cookie handling.
+- Workspace integration.
+- Environment variables.
+- Tests executed.
+- Build results.
+- Known limitations.
+- Instructions for running locally.
+- Screenshots if available and appropriate.
+- Recommended next phase.
+
+Also update README only if required.
+
+---
+
+# 23. DEFINITION OF DONE
+
+Phase 1C is complete only when:
+
+- [ ] Existing project architecture preserved.
+- [ ] API client implemented.
+- [ ] CSRF integration functional.
+- [ ] Cookie authentication functional.
+- [ ] Register page functional.
+- [ ] Login page functional.
+- [ ] Authentication state functional.
+- [ ] Session initialization works.
+- [ ] Protected routes work.
+- [ ] Dashboard shell implemented.
+- [ ] Dashboard home implemented.
+- [ ] Workspace integration implemented.
+- [ ] Profile menu implemented.
+- [ ] Logout functional.
+- [ ] Responsive navigation works.
+- [ ] Settings page exists and accurately reflects supported backend capabilities.
+- [ ] Project creation placeholder is honest and functional as a UI only.
+- [ ] Error and loading states handled.
+- [ ] Frontend tests pass.
+- [ ] Production build passes.
+- [ ] Docker integration verified where possible.
+- [ ] Documentation updated.
+
+---
+
+# 24. IMPLEMENTATION MILESTONES
+
+Work through these milestones in order:
+
+### Milestone 1 — Frontend audit
+Inspect project and backend API contract.
+
+### Milestone 2 — Design foundation
+Establish consistent styles, layout, reusable components and brand identity.
+
+### Milestone 3 — API client
+Implement centralized API, CSRF and cookie credential handling.
+
+### Milestone 4 — Authentication
+Implement registration, login, session initialization, refresh and logout.
+
+### Milestone 5 — Protected routes
+Implement route protection and redirects.
+
+### Milestone 6 — SaaS shell
+Implement navigation, sidebar, header, profile menu and responsive layout.
+
+### Milestone 7 — Dashboard
+Implement dashboard home and real/empty states.
+
+### Milestone 8 — Workspace integration
+Connect workspace APIs and switching behavior.
+
+### Milestone 9 — Settings and project placeholder
+Implement supported settings and future project entry point.
+
+### Milestone 10 — Validation
+Run tests, lint, typecheck, build, and integration checks.
+
+### Milestone 11 — Documentation and report
+Produce final report.
+
+Do not stop at milestone planning. Execute the milestones.
+
+---
+
+# 25. FINAL REPORT
+
+At completion, provide a concise summary:
+
+## PHASE 1C COMPLETION REPORT
+
+### 1. Status
+Complete / Partially Complete / Blocked
+
+### 2. Features Implemented
+List all working features.
+
+### 3. Pages Created
+List routes.
+
+### 4. Architecture
+Explain API client, auth state, CSRF and route protection.
+
+### 5. Backend Integration
+List actual endpoints integrated.
+
+### 6. Workspace Integration
+Describe workspace handling and roles.
+
+### 7. Design
+Describe UI and responsive behavior.
+
+### 8. Tests
+Provide exact results:
+
+- Tests executed.
+- Passed.
+- Failed.
+- Skipped.
+- Lint.
+- Typecheck.
+- Build.
+- Docker/integration status.
+
+### 9. Files Created/Modified
+List relevant files.
+
+### 10. Known Limitations
+Be honest and specific.
+
+### 11. Screenshots
+Provide screenshots if the environment supports it.
+
+### 12. Recommended Next Phase
+Recommend the next development phase but DO NOT start it.
+
+---
+
+# FINAL INSTRUCTION
+
+Begin by inspecting the existing repository and Phase 1A/1B implementation.
+
+Then implement Phase 1C completely, incrementally, and professionally.
+
+Do not ask me to approve each milestone individually.
+
+You have approval to implement the entire Phase 1C scope defined in this prompt.
+
+When Phase 1C is complete, stop, provide the final report, and wait for my approval before proceeding to Phase 2.
+
+**Do not start AI video generation, trend analysis, TikTok integrations, billing, or other Phase 2+ features.**
